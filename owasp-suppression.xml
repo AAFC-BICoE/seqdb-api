@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
     <suppress>
-        <notes>no untrusted source</notes>
-        <cve>CVE-2022-1471</cve>
-    </suppress>
-    <suppress>
         <notes>not valid for seqdb-api</notes>
         <packageUrl regex="true">^pkg:maven/org\.springframework/spring.*$</packageUrl>
         <cve>CVE-2016-1000027</cve>
@@ -45,5 +41,14 @@
     <suppress>
         <notes>Keycloak Server related</notes>
         <cve>CVE-2024-1132</cve>
+    </suppress>
+        <suppress>
+        <notes>Spring Security 5</notes>
+        <cve>CVE-2018-1258</cve>
+    </suppress>
+        <suppress>
+        <notes>False positive: Spring Boot spring-boot-liquibase 4.0.9 was identified as Liquibase 4.0.9; resolved liquibase-core is 5.0.4.</notes>
+        <cpe>cpe:2.3:a:liquibase:liquibase:4.0.9:*:*:*:*:*:*:*</cpe>
+        <cve>CVE-2022-0839</cve>
     </suppress>
 </suppressions>

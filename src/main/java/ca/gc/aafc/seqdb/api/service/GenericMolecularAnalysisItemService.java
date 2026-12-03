@@ -1,5 +1,6 @@
 package ca.gc.aafc.seqdb.api.service;
 
+import ca.gc.aafc.seqdb.api.dto.MolecularAnalysisRunItemDto;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.SmartValidator;
 
@@ -31,14 +32,21 @@ public class GenericMolecularAnalysisItemService extends MessageProducingService
   @Override
   protected void triggerEvent(GenericMolecularAnalysisItem persisted, DocumentOperationType op) {
     if (persisted.getMaterialSample() != null) {
-      EntityChanged event = EntityChanged.builder()
-        .op(DocumentOperationType.REFRESH)
-        .resourceType(MESSAGE_TYPENAME)
-        .uuid(persisted.getMaterialSample())
-        .build();
-
-      publishEvent(event);
+      publishRefresh(MESSAGE_TYPENAME, persisted.getMaterialSample());
     }
+
+    // the indexed run item embeds the item (reverse relationship), so it needs to be refreshed
+    if (persisted.getMolecularAnalysisRunItem() != null) {
+      publishRefresh(MolecularAnalysisRunItemDto.TYPENAME, persisted.getMolecularAnalysisRunItem().getUuid());
+    }
+  }
+
+  private void publishRefresh(String resourceType, UUID uuid) {
+    publishEvent(EntityChanged.builder()
+      .op(DocumentOperationType.REFRESH)
+      .resourceType(resourceType)
+      .uuid(uuid)
+      .build());
   }
 
 }

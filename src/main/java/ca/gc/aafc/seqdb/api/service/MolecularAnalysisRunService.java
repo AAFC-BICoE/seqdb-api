@@ -1,5 +1,7 @@
 package ca.gc.aafc.seqdb.api.service;
 
+import ca.gc.aafc.dina.messaging.message.DocumentOperationType;
+import ca.gc.aafc.seqdb.api.dto.MolecularAnalysisRunDto;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.SmartValidator;
 
@@ -16,8 +18,7 @@ import lombok.NonNull;
 @Service
 public class MolecularAnalysisRunService extends MessageProducingService<MolecularAnalysisRun> {
 
-  // use the type summary since this is what is indexed
-  public static final String MESSAGE_TYPENAME = RunSummaryDto.TYPENAME;
+  public static final String MESSAGE_TYPENAME = MolecularAnalysisRunDto.TYPENAME;
 
   public MolecularAnalysisRunService(
     @NonNull BaseDAO baseDAO,
@@ -29,6 +30,18 @@ public class MolecularAnalysisRunService extends MessageProducingService<Molecul
   @Override
   protected void preCreate(MolecularAnalysisRun entity) {
     entity.setUuid(UUID.randomUUID());
+  }
+
+  @Override
+  protected void triggerEvent(MolecularAnalysisRun persisted, DocumentOperationType op) {
+    // the run is embedded in the indexed run items
+    super.triggerEvent(persisted, op);
+
+    publishEvent(EntityChanged.builder()
+      .op(op)
+      .resourceType(RunSummaryDto.TYPENAME)
+      .uuid(persisted.getUuid())
+      .build());
   }
 
 }

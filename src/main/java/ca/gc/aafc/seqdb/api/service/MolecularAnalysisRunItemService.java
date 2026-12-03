@@ -1,5 +1,6 @@
 package ca.gc.aafc.seqdb.api.service;
 
+import ca.gc.aafc.seqdb.api.dto.MolecularAnalysisRunItemDto;
 import java.util.UUID;
 import lombok.NonNull;
 
@@ -17,14 +18,13 @@ import ca.gc.aafc.seqdb.api.entities.MolecularAnalysisRunItem;
 @Service
 public class MolecularAnalysisRunItemService extends MessageProducingService<MolecularAnalysisRunItem> {
 
-  // use the type summary since this is what is indexed
-  public static final String MESSAGE_TYPENAME = RunSummaryDto.TYPENAME;
+  public static final String MESSAGE_TYPENAME = MolecularAnalysisRunItemDto.TYPENAME;
 
   public MolecularAnalysisRunItemService(
     @NonNull BaseDAO baseDAO,
     @NonNull SmartValidator sv,
     DinaEventPublisher<EntityChanged> eventPublisher) {
-    super(baseDAO, sv, null, eventPublisher);
+    super(baseDAO, sv, MESSAGE_TYPENAME, eventPublisher);
   }
 
   @Override
@@ -34,10 +34,14 @@ public class MolecularAnalysisRunItemService extends MessageProducingService<Mol
 
   @Override
   protected void triggerEvent(MolecularAnalysisRunItem persisted, DocumentOperationType op) {
+    // the item itself is indexed
+    super.triggerEvent(persisted, op);
+
+    // the run summary of the run is also affected
     if (persisted.getRun() != null) {
       EntityChanged event = EntityChanged.builder()
         .op(DocumentOperationType.UPDATE)
-        .resourceType(MESSAGE_TYPENAME)
+        .resourceType(RunSummaryDto.TYPENAME)
         .uuid(persisted.getRun().getUuid())
         .build();
 

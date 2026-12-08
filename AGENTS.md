@@ -86,7 +86,10 @@ stack with `docker-compose down`.
 Liquibase manages database changes. Add schema changes through the existing
 changelog structure in `src/main/resources/db`, rather than modifying an
 already-applied migration. Keep credentials and machine-specific settings in
-local configuration files; do not commit secrets.
+local configuration files; do not commit secrets. Generate UUID values with a
+UUID generator rather than constructing them manually, especially for
+Liquibase initial data. Append new changelog includes to the bottom of
+`db.changelog-master.xml` for consistency.
 
 When adding or changing API resources, update the corresponding entity,
 repository, service, mapper, DTO, validation, and tests as applicable. Preserve

@@ -1,5 +1,6 @@
 package ca.gc.aafc.seqdb.api.service;
 
+import ca.gc.aafc.seqdb.api.dto.MolecularAnalysisResultDto;
 import org.apache.commons.lang3.tuple.Pair;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.SmartValidator;
@@ -20,8 +21,7 @@ import lombok.NonNull;
 @Service
 public class MolecularAnalysisResultService extends MessageProducingService<MolecularAnalysisResult> {
 
-  // use the type summary since this is what is indexed
-  public static final String MESSAGE_TYPENAME = RunSummaryDto.TYPENAME;
+  public static final String MESSAGE_TYPENAME = MolecularAnalysisResultDto.TYPENAME;
 
   private static final String RUN_UUIDS_FROM_RESULT_QUERY = """
     select distinct item.run.uuid
@@ -56,16 +56,19 @@ public class MolecularAnalysisResultService extends MessageProducingService<Mole
   @Override
   protected void triggerEvent(MolecularAnalysisResult persisted, DocumentOperationType op) {
 
-    // can't be linked to a summary on ADD
+    // can't be linked to a run item or a summary on ADD
     if (op.equals(DocumentOperationType.ADD)) {
       return;
     }
+
+    // the result is embedded in the indexed run items
+    super.triggerEvent(persisted, op);
 
     // try-with-resources to release the underlying query resources
     try (Stream<UUID> runUuids = runUuidsFromResult(persisted.getUuid())) {
       runUuids.forEach(runUuid -> publishEvent(EntityChanged.builder()
         .op(DocumentOperationType.UPDATE)
-        .resourceType(MESSAGE_TYPENAME)
+        .resourceType(RunSummaryDto.TYPENAME)
         .uuid(runUuid)
         .build()));
     }

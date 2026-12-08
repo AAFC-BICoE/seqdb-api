@@ -9,6 +9,8 @@ import ca.gc.aafc.dina.messaging.EntityChanged;
 import ca.gc.aafc.dina.messaging.message.DocumentOperationType;
 import ca.gc.aafc.seqdb.api.SequenceModuleBaseIT;
 import ca.gc.aafc.seqdb.api.dto.GenericMolecularAnalysisDto;
+import ca.gc.aafc.seqdb.api.dto.GenericMolecularAnalysisItemDto;
+import ca.gc.aafc.seqdb.api.dto.QualityControlDto;
 import ca.gc.aafc.seqdb.api.dto.MolecularAnalysisResultDto;
 import ca.gc.aafc.seqdb.api.dto.MolecularAnalysisRunDto;
 import ca.gc.aafc.seqdb.api.dto.MolecularAnalysisRunItemDto;
@@ -91,7 +93,9 @@ public class MolecularAnalysisIndexingEventIT extends SequenceModuleBaseIT {
     assertEvents(event(DocumentOperationType.REFRESH, MolecularAnalysisRunItemDto.TYPENAME, runItem.getUuid()));
 
     qualityControlService.update(qc);
-    assertEvents(event(DocumentOperationType.REFRESH, MolecularAnalysisRunItemDto.TYPENAME, runItem.getUuid()));
+    assertEvents(
+      event(DocumentOperationType.UPDATE, QualityControlDto.TYPENAME, qc.getUuid()),
+      event(DocumentOperationType.REFRESH, MolecularAnalysisRunItemDto.TYPENAME, runItem.getUuid()));
 
     qualityControlService.delete(qc);
     assertEvents(event(DocumentOperationType.REFRESH, MolecularAnalysisRunItemDto.TYPENAME, runItem.getUuid()));
@@ -116,6 +120,7 @@ public class MolecularAnalysisIndexingEventIT extends SequenceModuleBaseIT {
 
     genericMolecularAnalysisItemService.update(item);
     assertEvents(
+      event(DocumentOperationType.UPDATE, GenericMolecularAnalysisItemDto.TYPENAME, item.getUuid()),
       event(DocumentOperationType.REFRESH, "material-sample", materialSampleUuid),
       event(DocumentOperationType.REFRESH, MolecularAnalysisRunItemDto.TYPENAME, runItem.getUuid()));
 

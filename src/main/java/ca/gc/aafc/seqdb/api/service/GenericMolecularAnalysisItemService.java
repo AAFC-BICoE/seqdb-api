@@ -1,5 +1,6 @@
 package ca.gc.aafc.seqdb.api.service;
 
+import ca.gc.aafc.seqdb.api.dto.GenericMolecularAnalysisItemDto;
 import ca.gc.aafc.seqdb.api.dto.MolecularAnalysisRunItemDto;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.SmartValidator;
@@ -17,11 +18,11 @@ import lombok.NonNull;
 @Service
 public class GenericMolecularAnalysisItemService extends MessageProducingService<GenericMolecularAnalysisItem> {
 
-  public static final String MESSAGE_TYPENAME = "material-sample";
+  public static final String MATERIAL_SAMPLE_TYPENAME = "material-sample";
 
   public GenericMolecularAnalysisItemService(
     @NonNull BaseDAO baseDAO, DinaEventPublisher<EntityChanged> eventPublisher, @NonNull SmartValidator sv) {
-    super(baseDAO, sv, null, eventPublisher);
+    super(baseDAO, sv, GenericMolecularAnalysisItemDto.TYPENAME, eventPublisher);
   }
 
   @Override
@@ -31,8 +32,13 @@ public class GenericMolecularAnalysisItemService extends MessageProducingService
 
   @Override
   protected void triggerEvent(GenericMolecularAnalysisItem persisted, DocumentOperationType op) {
+    // documents already embedding this item need to be updated
+    if (op == DocumentOperationType.UPDATE) {
+      super.triggerEvent(persisted, op);
+    }
+
     if (persisted.getMaterialSample() != null) {
-      publishRefresh(MESSAGE_TYPENAME, persisted.getMaterialSample());
+      publishRefresh(MATERIAL_SAMPLE_TYPENAME, persisted.getMaterialSample());
     }
 
     // the indexed run item embeds the item (reverse relationship), so it needs to be refreshed

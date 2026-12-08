@@ -1,6 +1,7 @@
 package ca.gc.aafc.seqdb.api.service;
 
 import ca.gc.aafc.seqdb.api.dto.MolecularAnalysisRunItemDto;
+import ca.gc.aafc.seqdb.api.dto.QualityControlDto;
 import ca.gc.aafc.dina.messaging.message.DocumentOperationType;
 import ca.gc.aafc.dina.messaging.EntityChanged;
 import ca.gc.aafc.dina.messaging.DinaEventPublisher;
@@ -25,7 +26,7 @@ public class QualityControlService extends MessageProducingService<QualityContro
     QualityControlVocabularyValidator qualityControlVocabularyValidator,
     @NonNull SmartValidator sv,
     DinaEventPublisher<EntityChanged> eventPublisher) {
-    super(baseDAO, sv, null, eventPublisher);
+    super(baseDAO, sv, QualityControlDto.TYPENAME, eventPublisher);
     this.qualityControlVocabularyValidator = qualityControlVocabularyValidator;
   }
 
@@ -36,6 +37,11 @@ public class QualityControlService extends MessageProducingService<QualityContro
 
   @Override
   protected void triggerEvent(QualityControl persisted, DocumentOperationType op) {
+    // documents already embedding this quality control need to be updated
+    if (op == DocumentOperationType.UPDATE) {
+      super.triggerEvent(persisted, op);
+    }
+
     // the indexed run item embeds the quality control (reverse relationship), so it needs to be refreshed
     if (persisted.getMolecularAnalysisRunItem() != null) {
       publishEvent(EntityChanged.builder()

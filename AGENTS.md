@@ -61,6 +61,19 @@ This includes Checkstyle, SpotBugs, OWASP dependency checking, and JaCoCo
 reporting. The OWASP configuration fails the build for CVSS 8 or higher unless
 an issue is covered by `owasp-suppression.xml`.
 
+### Testing conventions
+
+- Test fixtures and factories only build unsaved data. The tests are
+  responsible for inserting it through the services.
+- Use `@Transactional` so test data is rolled back. Tests extending
+  `BaseIntegrationTest` are already transactional. Tests extending
+  `BaseRepositoryTestV2` are not, so annotate the test method with Spring's
+  `@Transactional` instead of using a `TransactionTemplate`; otherwise their
+  data is committed and can break other tests sharing the database.
+- Load system controlled vocabularies by their UUID constants in
+  `config/SequenceVocabularyConfiguration`, for example with
+  `SequenceControlledVocabularyService.findOne(uuid, SequenceControlledVocabulary.class)`.
+
 ## Running locally
 
 Start the application directly with:
@@ -90,6 +103,11 @@ local configuration files; do not commit secrets. Generate UUID values with a
 UUID generator rather than constructing them manually, especially for
 Liquibase initial data. Append new changelog includes to the bottom of
 `db.changelog-master.xml` for consistency.
+
+The `molecular_analysis_tabular_result` controlled vocabulary has no seeded
+items: users define them. The column keys of `MolecularAnalysisResult`
+`tabularResults` are validated against these items by
+`MolecularAnalysisResultTabularValidator`.
 
 When adding or changing API resources, update the corresponding entity,
 repository, service, mapper, DTO, validation, and tests as applicable. Preserve

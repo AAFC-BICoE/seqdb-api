@@ -14,6 +14,11 @@ import ca.gc.aafc.seqdb.api.testsupport.fixtures.MolecularAnalysisRunTestFixture
 
 import java.util.Map;
 import java.util.UUID;
+import ca.gc.aafc.seqdb.api.config.SequenceVocabularyConfiguration;
+import ca.gc.aafc.seqdb.api.entities.SequenceControlledVocabulary;
+import ca.gc.aafc.seqdb.api.service.SequenceControlledVocabularyItemService;
+import ca.gc.aafc.seqdb.api.service.SequenceControlledVocabularyService;
+import org.springframework.transaction.annotation.Transactional;
 import jakarta.inject.Inject;
 
 /**
@@ -30,10 +35,20 @@ public class MolecularAnalysisRepositoryIT extends BaseRepositoryTestV2 {
   @Inject
   private MolecularAnalysisResultRepository molecularAnalysisResultRepository;
 
+  @Inject
+  private SequenceControlledVocabularyService vocabularyService;
+
+  @Inject
+  private SequenceControlledVocabularyItemService vocabularyItemService;
+
   @Test
+  @Transactional
   public void onValidDto_dtoSavedWithoutExceptions() {
 
     UUID runDtoId = createWithRepository(MolecularAnalysisRunTestFixture.newMolecularAnalysisRun(), molecularAnalysisRunRepository::onCreate);
+    SequenceControlledVocabulary vocabulary = vocabularyService.findOne(
+      SequenceVocabularyConfiguration.MOLECULAR_ANALYSIS_TABULAR_RESULT_VOCAB_UUID, SequenceControlledVocabulary.class);
+    MolecularAnalysisResultFixture.newTabularResultColumns(vocabulary).forEach(vocabularyItemService::create);
     UUID resultDtoId = createWithRepository(MolecularAnalysisResultFixture.newMolecularAnalysisResult(), molecularAnalysisResultRepository::onCreate);
 
     MolecularAnalysisRunItemDto runItemDto = MolecularAnalysisRunItemTestFixture

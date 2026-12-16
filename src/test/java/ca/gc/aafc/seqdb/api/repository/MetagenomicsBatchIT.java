@@ -18,6 +18,11 @@ import ca.gc.aafc.seqdb.api.testsupport.fixtures.MolecularAnalysisRunTestFixture
 
 import java.util.Map;
 import java.util.UUID;
+import ca.gc.aafc.seqdb.api.config.SequenceVocabularyConfiguration;
+import ca.gc.aafc.seqdb.api.entities.SequenceControlledVocabulary;
+import ca.gc.aafc.seqdb.api.service.SequenceControlledVocabularyItemService;
+import ca.gc.aafc.seqdb.api.service.SequenceControlledVocabularyService;
+import org.springframework.transaction.annotation.Transactional;
 import jakarta.inject.Inject;
 
 public class MetagenomicsBatchIT extends BaseRepositoryTestV2 {
@@ -29,12 +34,6 @@ public class MetagenomicsBatchIT extends BaseRepositoryTestV2 {
   private MetagenomicsBatchItemRepository metagenomicsBatchItemRepository;
 
   @Inject
-  private PcrBatchRepository pcrBatchRepository;
-
-  @Inject
-  private PcrBatchItemRepository pcrBatchItemRepository;
-
-  @Inject
   private MolecularAnalysisRunRepository molecularAnalysisRunRepository;
 
   @Inject
@@ -43,7 +42,14 @@ public class MetagenomicsBatchIT extends BaseRepositoryTestV2 {
   @Inject
   private MolecularAnalysisResultRepository molecularAnalysisResultRepository;
 
+  @Inject
+  private SequenceControlledVocabularyService vocabularyService;
+
+  @Inject
+  private SequenceControlledVocabularyItemService vocabularyItemService;
+
   @Test
+  @Transactional
   public void onValidDto_dtoSavedWithoutExceptions() {
 
     UUID metagenomicsBatchDtoId = createWithRepository(MetagenomicsBatchTestFixture.newMetagenomicsBatch(), metagenomicsBatchRepository::onCreate);
@@ -55,6 +61,9 @@ public class MetagenomicsBatchIT extends BaseRepositoryTestV2 {
 //    pcrBatchItemDto = pcrBatchItemRepository.create(pcrBatchItemDto);
 
     UUID runDtoId = createWithRepository(MolecularAnalysisRunTestFixture.newMolecularAnalysisRun(), molecularAnalysisRunRepository::onCreate);
+    SequenceControlledVocabulary vocabulary = vocabularyService.findOne(
+      SequenceVocabularyConfiguration.MOLECULAR_ANALYSIS_TABULAR_RESULT_VOCAB_UUID, SequenceControlledVocabulary.class);
+    MolecularAnalysisResultFixture.newTabularResultColumns(vocabulary).forEach(vocabularyItemService::create);
     UUID resultDtoId = createWithRepository(MolecularAnalysisResultFixture.newMolecularAnalysisResult(), molecularAnalysisResultRepository::onCreate);
 
     MolecularAnalysisRunItemDto runItemDto = MolecularAnalysisRunItemTestFixture

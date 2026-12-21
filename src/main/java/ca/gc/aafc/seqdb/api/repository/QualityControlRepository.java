@@ -72,7 +72,7 @@ public class QualityControlRepository extends DinaRepositoryV2<QualityControlDto
   @Override
   protected Link generateLinkToResource(QualityControlDto dto) {
     try {
-      return linkTo(methodOn(GenericMolecularAnalysisRepository.class).onFindOne(dto.getUuid(), null)).withSelfRel();
+      return linkTo(methodOn(QualityControlRepository.class).onFindOne(dto.getUuid(), null)).withSelfRel();
     } catch (ResourceNotFoundException | ResourceGoneException e) {
       throw new RuntimeException(e);
     }

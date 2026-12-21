@@ -72,7 +72,7 @@ public class IndexSetRepository extends DinaRepositoryV2<IndexSetDto, IndexSet> 
   @Override
   protected Link generateLinkToResource(IndexSetDto dto) {
     try {
-      return linkTo(methodOn(GenericMolecularAnalysisRepository.class).onFindOne(dto.getUuid(), null)).withSelfRel();
+      return linkTo(methodOn(IndexSetRepository.class).onFindOne(dto.getUuid(), null)).withSelfRel();
     } catch (ResourceNotFoundException | ResourceGoneException e) {
       throw new RuntimeException(e);
     }

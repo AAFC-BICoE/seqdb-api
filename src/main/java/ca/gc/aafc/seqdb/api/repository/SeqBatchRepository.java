@@ -71,7 +71,7 @@ public class SeqBatchRepository extends DinaRepositoryV2<SeqBatchDto, SeqBatch> 
   @Override
   protected Link generateLinkToResource(SeqBatchDto dto) {
     try {
-      return linkTo(methodOn(SeqReactionRepository.class).onFindOne(dto.getUuid(), null)).withSelfRel();
+      return linkTo(methodOn(SeqBatchRepository.class).onFindOne(dto.getUuid(), null)).withSelfRel();
     } catch (ResourceNotFoundException | ResourceGoneException e) {
       throw new RuntimeException(e);
     }

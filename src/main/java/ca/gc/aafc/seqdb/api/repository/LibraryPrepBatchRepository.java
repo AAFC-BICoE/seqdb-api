@@ -73,7 +73,7 @@ public class LibraryPrepBatchRepository extends DinaRepositoryV2<LibraryPrepBatc
   @Override
   protected Link generateLinkToResource(LibraryPrepBatchDto dto) {
     try {
-      return linkTo(methodOn(LibraryPrepRepository.class).onFindOne(dto.getUuid(), null)).withSelfRel();
+      return linkTo(methodOn(LibraryPrepBatchRepository.class).onFindOne(dto.getUuid(), null)).withSelfRel();
     } catch (ResourceNotFoundException | ResourceGoneException e) {
       throw new RuntimeException(e);
     }

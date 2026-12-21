@@ -73,7 +73,7 @@ public class LibraryPoolRepository extends DinaRepositoryV2<LibraryPoolDto, Libr
   @Override
   protected Link generateLinkToResource(LibraryPoolDto dto) {
     try {
-      return linkTo(methodOn(LibraryPrepRepository.class).onFindOne(dto.getUuid(), null)).withSelfRel();
+      return linkTo(methodOn(LibraryPoolRepository.class).onFindOne(dto.getUuid(), null)).withSelfRel();
     } catch (ResourceNotFoundException | ResourceGoneException e) {
       throw new RuntimeException(e);
     }

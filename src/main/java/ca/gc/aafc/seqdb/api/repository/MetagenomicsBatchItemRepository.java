@@ -70,7 +70,7 @@ public class MetagenomicsBatchItemRepository extends DinaRepositoryV2<Metagenomi
   @Override
   protected Link generateLinkToResource(MetagenomicsBatchItemDto dto) {
     try {
-      return linkTo(methodOn(GenericMolecularAnalysisRepository.class).onFindOne(dto.getUuid(), null)).withSelfRel();
+      return linkTo(methodOn(MetagenomicsBatchItemRepository.class).onFindOne(dto.getUuid(), null)).withSelfRel();
     } catch (ResourceNotFoundException | ResourceGoneException e) {
       throw new RuntimeException(e);
     }

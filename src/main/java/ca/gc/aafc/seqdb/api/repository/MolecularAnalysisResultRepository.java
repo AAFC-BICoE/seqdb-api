@@ -71,7 +71,7 @@ public class MolecularAnalysisResultRepository extends DinaRepositoryV2<Molecula
   @Override
   protected Link generateLinkToResource(MolecularAnalysisResultDto dto) {
     try {
-      return linkTo(methodOn(GenericMolecularAnalysisRepository.class).onFindOne(dto.getUuid(), null)).withSelfRel();
+      return linkTo(methodOn(MolecularAnalysisResultRepository.class).onFindOne(dto.getUuid(), null)).withSelfRel();
     } catch (ResourceNotFoundException | ResourceGoneException e) {
       throw new RuntimeException(e);
     }

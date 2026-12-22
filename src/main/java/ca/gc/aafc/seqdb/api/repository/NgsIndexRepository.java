@@ -72,7 +72,7 @@ public class NgsIndexRepository extends DinaRepositoryV2<NgsIndexDto, NgsIndex> 
   @Override
   protected Link generateLinkToResource(NgsIndexDto dto) {
     try {
-      return linkTo(methodOn(GenericMolecularAnalysisRepository.class).onFindOne(dto.getUuid(), null)).withSelfRel();
+      return linkTo(methodOn(NgsIndexRepository.class).onFindOne(dto.getUuid(), null)).withSelfRel();
     } catch (ResourceNotFoundException | ResourceGoneException e) {
       throw new RuntimeException(e);
     }

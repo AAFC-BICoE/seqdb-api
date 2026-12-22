@@ -74,7 +74,7 @@ public class PreLibraryPrepRepository extends DinaRepositoryV2<PreLibraryPrepDto
   @Override
   protected Link generateLinkToResource(PreLibraryPrepDto dto) {
     try {
-      return linkTo(methodOn(RegionRepository.class).onFindOne(dto.getUuid(), null)).withSelfRel();
+      return linkTo(methodOn(PreLibraryPrepRepository.class).onFindOne(dto.getUuid(), null)).withSelfRel();
     } catch (ResourceNotFoundException | ResourceGoneException e) {
       throw new RuntimeException(e);
     }
